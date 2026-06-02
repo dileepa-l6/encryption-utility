@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets (PII keys, encrypted values, credentials)
+.env
+.env.*
+!.env.example
+secrets.env
+original-cred.json
+*-cred.json
+creds.json
+
+# Key-generation temp files (generate-pii-keys.sh)
+*.tmp
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# TypeScript / build output
+dist/
+build/
+*.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Optional local tooling
+.cursor/

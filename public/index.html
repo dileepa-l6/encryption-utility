@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PII Encryption Utilities</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>PII Encryption Utilities</h1>
+    <p class="subtitle">Local development tool — <code>127.0.0.1:3848</code></p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="keys" role="tab">Keys</button>
+    <button type="button" class="tab" data-tab="encrypt" role="tab">Encrypt</button>
+    <button type="button" class="tab" data-tab="decrypt" role="tab">Decrypt</button>
+    <button type="button" class="tab" data-tab="environment" role="tab">Environment</button>
+  </nav>
+
+  <main>
+    <section id="panel-keys" class="panel active" role="tabpanel">
+      <div class="status-row">
+        <span id="keys-status-badge" class="badge badge-warn">Checking…</span>
+        <span id="keys-status-detail" class="muted"></span>
+      </div>
+
+      <div class="card">
+        <h2>Generate PII keys</h2>
+        <p class="hint">Creates a new AES-256 key and IV. Regenerating invalidates all existing ciphertext — re-encrypt secrets afterward.</p>
+        <label class="checkbox">
+          <input type="checkbox" id="keys-write-env" checked />
+          Write to <code>.env</code>
+        </label>
+        <button type="button" id="btn-generate-keys" class="btn primary">Generate keys</button>
+      </div>
+
+      <div id="keys-result" class="card hidden">
+        <h2>Generated keys</h2>
+        <p class="warn">Copy these now. They are shown once and are not stored in the browser.</p>
+        <div class="field">
+          <label>PII_SECRET_KEY</label>
+          <div class="copy-row">
+            <code id="out-secret-key" class="mono block"></code>
+            <button type="button" class="btn small" data-copy="out-secret-key">Copy</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>PII_IV</label>
+          <div class="copy-row">
+            <code id="out-iv" class="mono block"></code>
+            <button type="button" class="btn small" data-copy="out-iv">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-encrypt" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <h2>Encrypt secret</h2>
+        <div class="field">
+          <label for="encrypt-env-name">Environment variable name</label>
+          <input type="text" id="encrypt-env-name" placeholder="ENCRYPTED_DB_PASSWORD" />
+        </div>
+
+        <label class="checkbox">
+          <input type="checkbox" id="encrypt-use-json" />
+          Use JSON object instead of key/value rows
+        </label>
+
+        <div id="encrypt-kv-block">
+          <div id="encrypt-kv-rows"></div>
+          <button type="button" id="btn-add-kv" class="btn secondary">+ Add field</button>
+        </div>
+
+        <div id="encrypt-json-block" class="hidden">
+          <div class="field">
+            <label for="encrypt-json">JSON payload</label>
+            <textarea id="encrypt-json" rows="6" placeholder='{"dbPassword":"secret"}'></textarea>
+          </div>
+        </div>
+
+        <button type="button" id="btn-encrypt" class="btn primary">Encrypt</button>
+      </div>
+
+      <div id="encrypt-result" class="card hidden">
+        <h2>Result</h2>
+        <div class="copy-row">
+          <code id="encrypt-line" class="mono block"></code>
+          <button type="button" class="btn small" id="btn-copy-encrypt-line">Copy</button>
+        </div>
+        <button type="button" id="btn-save-encrypt-env" class="btn secondary">Save to .env</button>
+        <p id="encrypt-save-msg" class="msg hidden"></p>
+      </div>
+    </section>
+
+    <section id="panel-decrypt" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <h2>Decrypt ciphertext</h2>
+        <div class="field">
+          <label for="decrypt-from-env">From .env</label>
+          <select id="decrypt-from-env">
+            <option value="">— paste ciphertext below —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="decrypt-cipher">Ciphertext (Base64)</label>
+          <textarea id="decrypt-cipher" rows="4" placeholder="Paste ciphertext…"></textarea>
+        </div>
+        <button type="button" id="btn-decrypt" class="btn primary">Decrypt</button>
+      </div>
+
+      <div id="decrypt-result" class="card hidden">
+        <div class="row-between">
+          <h2>Decrypted data</h2>
+          <label class="checkbox">
+            <input type="checkbox" id="decrypt-show-secrets" />
+            Show secrets
+          </label>
+        </div>
+        <pre id="decrypt-output" class="mono"></pre>
+      </div>
+    </section>
+
+    <section id="panel-environment" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <div class="row-between">
+          <h2>Encrypted variables in .env</h2>
+          <button type="button" id="btn-refresh-env" class="btn secondary small">Refresh</button>
+        </div>
+        <p id="env-empty" class="muted hidden">No encrypted variables found in .env (excluding PII_SECRET_KEY and PII_IV).</p>
+        <table id="env-table" class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Ciphertext</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="env-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
